@@ -358,6 +358,15 @@ async function executeCommand() {
           case 'forward':
             await browserService.goForward()
             break
+          case 'hover':
+            await browserService.hover(step.params.text as string || step.params.selector as string)
+            break
+          case 'select':
+            await browserService.select(step.params.text as string || step.params.selector as string)
+            break
+          case 'press':
+            await browserService.press(step.params.key as string || '')
+            break
         }
       } catch (stepError) {
         const errorMsg = stepError instanceof Error ? stepError.message : '操作失败'
