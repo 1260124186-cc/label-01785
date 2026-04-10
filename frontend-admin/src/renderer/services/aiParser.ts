@@ -98,7 +98,7 @@ const PATTERNS: Array<{
   {
     regex: /(?:选择|select)\s*[：:]?\s*[""]?(.+?)[""]?$/i,
     type: 'select',
-    extract: (match) => ({ value: match[1].trim() }),
+    extract: (match) => ({ value: match[1].trim(), text: match[1].trim() }),
     description: (match) => `选择: ${match[1].trim()}`
   },
   // 按键

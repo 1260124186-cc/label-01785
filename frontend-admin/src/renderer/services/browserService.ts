@@ -31,6 +31,9 @@ export interface BrowserService {
   goBack(): Promise<void>
   goForward(): Promise<void>
   refresh(): Promise<void>
+  hover(selector: string): Promise<void>
+  select(selector: string, value: string): Promise<void>
+  press(key: string): Promise<void>
 }
 
 // 统一的浏览器服务 - 运行时检测环境
@@ -141,6 +144,30 @@ class UnifiedBrowserService implements BrowserService {
   async refresh(): Promise<void> {
     if (this.useElectron) {
       await this.electronApi.browser.refresh()
+    } else {
+      throw new Error('Web 模式不支持此操作')
+    }
+  }
+
+  async hover(selector: string): Promise<void> {
+    if (this.useElectron) {
+      await this.electronApi.browser.hover(selector)
+    } else {
+      throw new Error('Web 模式不支持此操作')
+    }
+  }
+
+  async select(selector: string, value: string): Promise<void> {
+    if (this.useElectron) {
+      await this.electronApi.browser.select(selector, value)
+    } else {
+      throw new Error('Web 模式不支持此操作')
+    }
+  }
+
+  async press(key: string): Promise<void> {
+    if (this.useElectron) {
+      await this.electronApi.browser.press(key)
     } else {
       throw new Error('Web 模式不支持此操作')
     }
