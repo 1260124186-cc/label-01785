@@ -18,7 +18,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getStatus: () => ipcRenderer.invoke('browser:status'),
     goBack: () => ipcRenderer.invoke('browser:back'),
     goForward: () => ipcRenderer.invoke('browser:forward'),
-    refresh: () => ipcRenderer.invoke('browser:refresh')
+    refresh: () => ipcRenderer.invoke('browser:refresh'),
+    hover: (selector: string) => ipcRenderer.invoke('browser:hover', selector),
+    select: (value: string) => ipcRenderer.invoke('browser:select', value),
+    press: (key: string) => ipcRenderer.invoke('browser:press', key)
   },
 
   // 任务执行
@@ -68,6 +71,9 @@ declare global {
         goBack: () => Promise<void>
         goForward: () => Promise<void>
         refresh: () => Promise<void>
+        hover: (selector: string) => Promise<void>
+        select: (value: string) => Promise<void>
+        press: (key: string) => Promise<void>
       }
       task: {
         execute: (taskId: string, steps: unknown[]) => Promise<void>
