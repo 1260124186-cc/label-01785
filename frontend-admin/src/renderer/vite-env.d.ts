@@ -25,6 +25,9 @@ interface ElectronBrowserAPI {
   goBack: () => Promise<void>
   goForward: () => Promise<void>
   refresh: () => Promise<void>
+  hover: (selector: string) => Promise<void>
+  select: (selector: string) => Promise<void>
+  press: (key: string) => Promise<void>
 }
 
 interface ElectronTaskAPI {

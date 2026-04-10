@@ -140,6 +140,41 @@ export function setupIpcHandlers(ipcMain: IpcMain, browserController: BrowserCon
     }
   })
 
+  ipcMain.handle('browser:hover', async (_event, selectorOrText: string) => {
+    try {
+      try {
+        await browserController.hoverByText(selectorOrText)
+      } catch {
+        await browserController.hover(selectorOrText)
+      }
+      return { success: true }
+    } catch (error) {
+      throw new Error(`找不到"${selectorOrText}"，请确认页面上存在该元素`)
+    }
+  })
+
+  ipcMain.handle('browser:select', async (_event, selectorOrText: string) => {
+    try {
+      try {
+        await browserController.selectByText(selectorOrText)
+      } catch {
+        await browserController.select(selectorOrText, selectorOrText)
+      }
+      return { success: true }
+    } catch (error) {
+      throw new Error(`找不到"${selectorOrText}"，请确认页面上存在该选项`)
+    }
+  })
+
+  ipcMain.handle('browser:press', async (_event, key: string) => {
+    try {
+      await browserController.pressKey(key)
+      return { success: true }
+    } catch (error) {
+      throw new Error(friendlyError(error, `按下按键 ${key}`))
+    }
+  })
+
   // 任务执行
   ipcMain.handle('task:execute', async (event, taskId: string, steps: ActionStep[]) => {
     const sender = event.sender

@@ -271,6 +271,30 @@ export class BrowserController {
     await this.page.keyboard.press(key as KeyInput)
   }
 
+  async hoverByText(text: string): Promise<void> {
+    if (!this.page) {
+      throw new Error('Browser not launched')
+    }
+
+    const escapedText = text.replace(/"/g, '\\"').replace(/'/g, "\\'")
+    try {
+      await this.page.waitForSelector(`text="${escapedText}"`, { timeout: 10000 })
+      await this.page.hover(`text="${escapedText}"`)
+    } catch {
+      try {
+        await this.page.waitForSelector(`text=${escapedText}`, { timeout: 10000 })
+        await this.page.hover(`text=${escapedText}`)
+      } catch {
+        const xpath = `//*[contains(normalize-space(text()), normalize-space('${escapedText}'))]`
+        await this.page.waitForSelector('xpath/' + xpath, { timeout: 10000 })
+        const element = await this.page.$('xpath/' + xpath)
+        if (element) {
+          await element.hover()
+        }
+      }
+    }
+  }
+
   async hover(selector: string): Promise<void> {
     if (!this.page) {
       throw new Error('Browser not launched')
@@ -278,6 +302,30 @@ export class BrowserController {
 
     await this.page.waitForSelector(selector, { timeout: 10000 })
     await this.page.hover(selector)
+  }
+
+  async selectByText(text: string): Promise<void> {
+    if (!this.page) {
+      throw new Error('Browser not launched')
+    }
+
+    const escapedText = text.replace(/"/g, '\\"').replace(/'/g, "\\'")
+    try {
+      await this.page.waitForSelector(`text="${escapedText}"`, { timeout: 10000 })
+      await this.page.click(`text="${escapedText}"`)
+    } catch {
+      try {
+        await this.page.waitForSelector(`text=${escapedText}`, { timeout: 10000 })
+        await this.page.click(`text=${escapedText}`)
+      } catch {
+        const xpath = `//option[contains(normalize-space(text()), normalize-space('${escapedText}'))]`
+        await this.page.waitForSelector('xpath/' + xpath, { timeout: 10000 })
+        const element = await this.page.$('xpath/' + xpath)
+        if (element) {
+          await element.click()
+        }
+      }
+    }
   }
 
   async select(selector: string, value: string): Promise<void> {
