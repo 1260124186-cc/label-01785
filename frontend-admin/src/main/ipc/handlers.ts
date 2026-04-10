@@ -140,6 +140,33 @@ export function setupIpcHandlers(ipcMain: IpcMain, browserController: BrowserCon
     }
   })
 
+  ipcMain.handle('browser:hover', async (_event, selector: string) => {
+    try {
+      await browserController.hover(selector)
+      return { success: true }
+    } catch (error) {
+      throw new Error(friendlyError(error, '悬停元素'))
+    }
+  })
+
+  ipcMain.handle('browser:select', async (_event, selector: string, value: string) => {
+    try {
+      await browserController.select(selector, value)
+      return { success: true }
+    } catch (error) {
+      throw new Error(friendlyError(error, '选择选项'))
+    }
+  })
+
+  ipcMain.handle('browser:press', async (_event, key: string) => {
+    try {
+      await browserController.pressKey(key)
+      return { success: true }
+    } catch (error) {
+      throw new Error(friendlyError(error, '按下按键'))
+    }
+  })
+
   // 任务执行
   ipcMain.handle('task:execute', async (event, taskId: string, steps: ActionStep[]) => {
     const sender = event.sender

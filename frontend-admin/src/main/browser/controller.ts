@@ -271,13 +271,61 @@ export class BrowserController {
     await this.page.keyboard.press(key as KeyInput)
   }
 
+  async hoverByText(text: string): Promise<void> {
+    if (!this.page) {
+      throw new Error('Browser not launched')
+    }
+
+    const element = await this.page.evaluateHandle((searchText) => {
+      const elements = Array.from(document.querySelectorAll('*'))
+      for (const el of elements) {
+        if (el.textContent?.includes(searchText)) {
+          return el
+        }
+      }
+      return null
+    }, text)
+
+    if (!element) {
+      throw new Error(`Element with text "${text}" not found`)
+    }
+
+    await (element as ElementHandle).hover()
+  }
+
   async hover(selector: string): Promise<void> {
     if (!this.page) {
       throw new Error('Browser not launched')
     }
 
-    await this.page.waitForSelector(selector, { timeout: 10000 })
-    await this.page.hover(selector)
+    try {
+      await this.page.waitForSelector(selector, { timeout: 3000 })
+      await this.page.hover(selector)
+    } catch {
+      await this.hoverByText(selector)
+    }
+  }
+
+  async selectByOptionText(text: string, value: string): Promise<void> {
+    if (!this.page) {
+      throw new Error('Browser not launched')
+    }
+
+    const selectorFound = await this.page.evaluateHandle((searchText) => {
+      const options = Array.from(document.querySelectorAll('select, option'))
+      for (const el of options) {
+        if (el.textContent?.includes(searchText)) {
+          return el.tagName === 'OPTION' ? (el as HTMLOptionElement).parentElement : el
+        }
+      }
+      return null
+    }, text)
+
+    if (!selectorFound) {
+      throw new Error(`Select element with option "${text}" not found`)
+    }
+
+    await (selectorFound as ElementHandle).select(value)
   }
 
   async select(selector: string, value: string): Promise<void> {
@@ -285,8 +333,12 @@ export class BrowserController {
       throw new Error('Browser not launched')
     }
 
-    await this.page.waitForSelector(selector, { timeout: 10000 })
-    await this.page.select(selector, value)
+    try {
+      await this.page.waitForSelector(selector, { timeout: 3000 })
+      await this.page.select(selector, value)
+    } catch {
+      await this.selectByOptionText(selector, value || selector)
+    }
   }
 
   async goBack(): Promise<void> {
